@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>مسابقة الإبداع الكتابي | Polymathis Club</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- الهيدر -->
+    <header class="minimal-header">
+        <div class="logo">Polymathis Club</div>
+        <button id="share-btn" class="share-icon-btn" aria-label="مشاركة الموقع">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        </button>
+    </header>
+
+    <!-- العداد التنازلي -->
+    <div class="countdown-banner unified-bg">
+        <span class="timer-label text-gray">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align: middle; margin-left: 4px;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            يتبقى على إغلاق باب التسجيل:
+        </span>
+        <div id="countdown" class="timer-digits">
+            <div class="time-box clean-box"><span id="days" class="text-black">00</span><small class="text-gray">يوم</small></div>
+            <div class="time-sep text-gray">:</div>
+            <div class="time-box clean-box"><span id="hours" class="text-black">00</span><small class="text-gray">ساعة</small></div>
+            <div class="time-sep text-gray">:</div>
+            <div class="time-box clean-box"><span id="minutes" class="text-black">00</span><small class="text-gray">دقيقة</small></div>
+            <div class="time-sep text-gray">:</div>
+            <div class="time-box clean-box"><span id="seconds" class="text-black">00</span><small class="text-gray">ثانية</small></div>
+        </div>
+    </div>
+
+    <main class="container">
+        
+        <section class="hero-section">
+            <h1 class="text-black">هل لديك قصة لم تُروَ بعد؟</h1>
+            <p class="description text-gray">
+                شاركنا إبداعك في مسابقة الكتابة وأطلق العنان لقلمك! 
+                مبادرة من نادي Polymathis لاكتشاف المواهب وتعزيز روح المبادرة بأسلوب مبتكر.
+            </p>
+        </section>
+
+        <!-- منطقة الصورة -->
+        <div class="image-area">
+            <img src="assets/illustrations/hero-illustration.png.png" alt="توضيح إبداعي للمسابقة" class="hero-img contain-img">
+        </div>
+
+        <!-- الأزرار الستة (أيقونات SVG فقط) -->
+        <div class="info-buttons-grid six-grid">
+            <button class="duo-btn purple" onclick="openModal('tech-modal')">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                البطاقة التقنية
+            </button>
+            <button class="duo-btn green" onclick="openModal('integrity-modal')">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                النزاهة والشفافية
+            </button>
+            <button class="duo-btn blue" onclick="openModal('criteria-modal')">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                معايير التقييم
+            </button>
+            <button class="duo-btn red" onclick="openModal('privacy-modal')">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                الخصوصية والبيانات
+            </button>
+            <button class="duo-btn orange" onclick="openModal('jury-modal')">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                لجنة التحكيم
+            </button>
+            <button class="duo-btn teal" onclick="openModal('contact-modal')">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                الاستفسارات والتواصل
+            </button>
+        </div>
+
+        <!-- الأسئلة الشائعة (أيقونة + بدلاً من الإيموجي) -->
+        <section class="faq-section">
+            <h3 class="text-black" style="margin-bottom: 1rem; font-size: 1.1rem; display: flex; align-items: center; gap: 8px;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                أسئلة شائعة
+            </h3>
+            <div class="faq-list" id="faq-container">
+                <details class="faq-item" name="faq">
+                    <summary class="faq-question text-black">هل يمكنني المشاركة بأكثر من نص؟</summary>
+                    <p class="faq-answer text-gray">نعم، يمكنك المشاركة بنص واحد فقط لضمان تكافؤ الفرص وإعطاء الجميع فرصة متساوية.</p>
+                </details>
+                <details class="faq-item" name="faq">
+                    <summary class="faq-question text-black">كيف يتم التأكد من أنني طالب؟</summary>
+                    <p class="faq-answer text-gray">يجب إرفاق صورة واضحة للبطاقة الجامعية أو كتابة الرقم الجامعي في استمارة التسجيل.</p>
+                </details>
+                <details class="faq-item" name="faq">
+                    <summary class="faq-question text-black">هل القصص المنشورة سابقاً مقبولة؟</summary>
+                    <p class="faq-answer text-gray">لا، يجب أن تكون المشاركة عملاً أصلياً وغير منشور من قبل في أي منصة.</p>
+                </details>
+                <details class="faq-item" name="faq">
+                    <summary class="faq-question text-black">ما هو الحد الأدنى والأقصى لعدد الكلمات؟</summary>
+                    <p class="faq-answer text-gray">يجب أن يتراوح حجم المشاركة بين 150 و 400 كلمة كحد أقصى.</p>
+                </details>
+            </div>
+        </section>
+
+        <!-- زر المشاركة الرئيسي -->
+        <div class="action-area">
+            <a href="../register/register.html" id="participate-btn" class="duo-btn primary-green full-width">
+                ابدأ المشاركة الآن
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </a>
+            <span class="deadline-note text-gray">آخر أجل للإرسال: 15 جانفي 2027</span>
+        </div>
+
+    </main>
+
+    <!-- الفوتر -->
+    <footer class="clean-footer">
+        <p class="text-gray">© 2027 Polymathis Club - Creativity, Innovation & Excellence</p>
+        <p class="dev-credit text-black">تم التطوير من طرف لجنة التطوير والحلول الرقمية - نادي بوليماتيس</p>
+    </footer>
+
+    <!-- القوائم المنبثقة (أيقونات SVG فقط) -->
+    <div id="modal-overlay" class="modal-overlay"></div>
+    
+    <div id="tech-modal" class="clean-modal">
+        <button class="close-btn">&times;</button>
+        <h2 class="text-black" style="display:flex; align-items:center; gap:8px;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            البطاقة التقنية
+        </h2>
+        <ul class="text-gray tech-list">
+            <li><strong>آخر أجل للتسجيل:</strong> 15 جانفي 2027</li>
+            <li><strong>حجم المشاركة:</strong> 150 - 400 كلمة</li>
+            <li><strong>إعلان النتائج:</strong> 24 ماي 2027</li>
+            <li><strong>الحفل الختامي:</strong> 26 ماي 2027</li>
+            <li><strong>اللغة:</strong> العربية الفصحى الحديثة</li>
+        </ul>
+    </div>
+
+    <div id="integrity-modal" class="clean-modal">
+        <button class="close-btn">&times;</button>
+        <h2 class="text-black" style="display:flex; align-items:center; gap:8px;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            النزاهة والشفافية
+        </h2>
+        <ul class="text-gray">
+            <li>يتم فصل البيانات الشخصية عن النصوص الأدبية فور الاستلام.</li>
+            <li>لا يطلع مسؤولو الاستمارة على هويات المشاركين أثناء الفرز الأولي.</li>
+            <li>جميع النصوص تخضع لفحص الاقتباس آلياً ويدوياً.</li>
+            <li>يتم حذف المشاركات غير الأصلية فور اكتشافها دون إشعار.</li>
+        </ul>
+    </div>
+
+    <div id="criteria-modal" class="clean-modal">
+        <button class="close-btn">&times;</button>
+        <h2 class="text-black" style="display:flex; align-items:center; gap:8px;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            معايير التقييم
+        </h2>
+        <div class="tags-grid">
+            <span class="tag success">الأصالة والإبداع (30%)</span>
+            <span class="tag success">الالتزام بالموضوع (20%)</span>
+            <span class="tag success">سلامة اللغة والأسلوب (25%)</span>
+            <span class="tag success">البناء السردي والمنطق (25%)</span>
+            <span class="tag danger">الإقصاء الفوري: النسخ أو الذكاء الاصطناعي</span>
+        </div>
+    </div>
+
+    <div id="privacy-modal" class="clean-modal">
+        <button class="close-btn">&times;</button>
+        <h2 class="text-black" style="display:flex; align-items:center; gap:8px;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            الخصوصية والبيانات
+        </h2>
+        <ul class="text-gray">
+            <li>تُستخدم بياناتك (الاسم، الهاتف، البريد) حصرياً للتواصل الرسمي.</li>
+            <li>لا يتم مشاركة أي معلومة شخصية مع جهات خارجية.</li>
+            <li>يحق لك طلب حذف بياناتك نهائياً في أي وقت عبر الواتساب.</li>
+            <li>النصوص الفائزة فقط هي ما قد يُنشر باسمك بعد موافقتك الخطية.</li>
+        </ul>
+    </div>
+
+    <div id="jury-modal" class="clean-modal">
+        <button class="close-btn">&times;</button>
+        <h2 class="text-black" style="display:flex; align-items:center; gap:8px;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            لجنة التحكيم
+        </h2>
+        <ul class="text-gray">
+            <li>تتكون اللجنة من أساتذة مختصين في الأدب واللغة العربية.</li>
+            <li>يتم التصويت بنظام النقاط المزدوجة لتقليل التحيز الشخصي.</li>
+            <li>قرار اللجنة نهائي وملزم، ولا يقبل الطعن إلا في حالات الخطأ الحسابي.</li>
+            <li>يتم إعلان أسماء الفائزين فقط، وتبقى باقي المشاركات سرية.</li>
+        </ul>
+    </div>
+
+    <div id="contact-modal" class="clean-modal">
+        <button class="close-btn">&times;</button>
+        <h2 class="text-black" style="display:flex; align-items:center; gap:8px;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            الاستفسارات والتواصل
+        </h2>
+        <div class="contact-links">
+            <a href="https://wa.me/213792729971" target="_blank" class="contact-link">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                واتساب: 0792729971
+            </a>
+            <a href="mailto:polymatis.club@gmail.com" class="contact-link">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                البريد: polymatis.club@gmail.com
+            </a>
+            <a href="#" class="contact-link">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+                إنستغرام: @polymathis_club
+            </a>
+        </div>
+    </div>
+
+    <!-- نظام الإشعارات -->
+    <div id="toast-box"></div>
+
+    <script src="js/main.js"></script>
+</body>
+</html>
