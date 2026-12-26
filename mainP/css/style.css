@@ -1,4 +1,4 @@
-:root { 
+:root {
     --bg-unified: #ffffff;
     --text-black: #000000;
     --text-gray: #666666;
@@ -101,6 +101,103 @@ body {
 .duo-btn:active { transform: translateY(4px); box-shadow: none !important; }
 
 .deadline-note { display: block; font-size: 0.8rem; margin-bottom: 1.5rem; }
+
+/* --- عنوان الأقسام --- */
+.section-title {
+    margin-bottom: 1.2rem; font-size: 1.1rem; display: flex; align-items: center; gap: 8px;
+    text-align: right; justify-content: flex-start;
+}
+
+/* --- الخط الزمني المستقل --- */
+.timeline-section {
+    margin-bottom: 2.5rem;
+    text-align: right;
+    background: #fafafa;
+    padding: 1.5rem;
+    border-radius: var(--radius-lg);
+    border: 1px solid #eee;
+}
+
+.timeline-wrapper {
+    position: relative;
+    padding-right: 20px;
+    margin-top: 1rem;
+}
+
+/* الخط العمودي الرابط */
+.timeline-wrapper::before {
+    content: '';
+    position: absolute;
+    right: 9px;
+    top: 15px;
+    bottom: 15px;
+    width: 2px;
+    background: #e5e5e5;
+    border-radius: 2px;
+    z-index: 0;
+}
+
+.timeline-step {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 1.5rem;
+    position: relative;
+    z-index: 1;
+    transition: all 0.3s ease;
+}
+.timeline-step:last-child { margin-bottom: 0; }
+
+/* الأيقونة الدائرية */
+.step-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: white;
+    border: 2px solid #ccc; /* رمادي افتراضي */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: #ccc; /* أيقونة رمادية */
+    transition: all 0.3s ease;
+}
+
+.step-content { flex: 1; padding-top: 2px; }
+.step-date { font-size: 0.75rem; font-weight: 800; color: #999; display: block; margin-bottom: 2px; }
+.step-title { font-size: 0.95rem; font-weight: 700; color: #999; margin-bottom: 2px; transition: 0.3s; }
+.step-desc { font-size: 0.8rem; color: #aaa; line-height: 1.4; transition: 0.3s; }
+
+/* === الحالة المكتملة / الحالية (ملونة) === */
+.timeline-step.completed .step-icon,
+.timeline-step.active .step-icon {
+    border-color: var(--duo-green);
+    background: #f0fff4;
+    color: var(--duo-green);
+    box-shadow: 0 0 0 4px rgba(88, 204, 2, 0.1);
+}
+.timeline-step.completed .step-date,
+.timeline-step.active .step-date { color: var(--duo-green); }
+.timeline-step.completed .step-title,
+.timeline-step.active .step-title { color: var(--text-black); }
+.timeline-step.completed .step-desc,
+.timeline-step.active .step-desc { color: var(--text-gray); }
+
+/* === المرحلة النهائية (ذهبية) === */
+.timeline-step.final-step .step-icon {
+    border-color: var(--duo-yellow);
+    background: #fffbe6;
+    color: #d4a000;
+    box-shadow: 0 0 0 4px rgba(255, 200, 0, 0.15);
+}
+.timeline-step.final-step .step-date { color: #d4a000; }
+.timeline-step.final-step .step-title { color: var(--text-black); }
+
+/* تأثير عند المرور على المرحلة القادمة */
+.timeline-step.upcoming:hover .step-icon {
+    border-color: var(--duo-blue);
+    color: var(--duo-blue);
+    transform: scale(1.1);
+}
 
 /* --- الأسئلة الشائعة (Accordion) --- */
 .faq-section { margin-bottom: 2rem; text-align: right; }
