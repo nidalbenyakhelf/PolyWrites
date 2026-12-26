@@ -11,7 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const distance = registrationDeadline - now;
         
         if (distance < 0) {
-            if (countdownContainer) countdownContainer.innerHTML = "<span class='text-black' style='font-weight:800;'>⛔ انتهى موعد التسجيل</span>";
+            if (countdownContainer) countdownContainer.innerHTML = "<span class='text-black' style='font-weight:800;'> انتهى موعد التسجيل</span>";
             if (participateBtn) participateBtn.style.display = 'none';
             if (deadlineNote) deadlineNote.style.display = 'none';
             return;
@@ -58,7 +58,7 @@ document.addEventListener('DOMContentLoaded', () => {
             e.preventDefault();
             showToast('جاري توجيهك إلى منصة التسجيل...');
             setTimeout(() => {
-                window.location.href = '../register/register.html';
+                window.location.href = 'register.html';
             }, 600);
         });
     }
