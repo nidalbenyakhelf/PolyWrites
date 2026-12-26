@@ -2,7 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- === السماح بالتكبير المحدود لتحسين الوصول === -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0, user-scalable=yes" />
     <title>استمارة المشاركة - PolyWrites</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
     
@@ -20,7 +21,6 @@
         * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
         body { font-family: 'Cairo', sans-serif; background-color: var(--bg-white); color: var(--text-black); min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; }
         
-        /* === إصلاح حركة التحميل المفقودة === */
         @keyframes spin { to { transform: rotate(360deg); } }
         
         .minimal-header { display: flex; justify-content: space-between; align-items: center; padding: 1.2rem 1.5rem; max-width: 600px; margin: 0 auto; width: 100%; border-bottom: 1px solid var(--border-light); }
@@ -35,22 +35,44 @@
         form { width: 100%; max-width: 500px; }
         .form-group { margin-bottom: 1.5rem; position: relative; }
         label { display: block; font-weight: 700; margin-bottom: 0.5rem; font-size: 0.95rem; }
-        input, select, textarea { width: 100%; padding: 1rem; border: 2px solid var(--border-light); border-radius: var(--radius-lg); font-family: 'Cairo'; font-size: 1rem; color: var(--text-black); background: white; transition: 0.2s; outline: none; }
+        
+        /* تنسيق الحقول مع مساحة للأيقونات */
+        .input-wrapper { position: relative; }
+        input, select, textarea { 
+            width: 100%; padding: 1rem; padding-left: 2.5rem; /* مساحة للأيقونة */
+            border: 2px solid var(--border-light); border-radius: var(--radius-lg); 
+            font-family: 'Cairo'; font-size: 1rem; color: var(--text-black); background: white; 
+            transition: 0.2s; outline: none; 
+        }
         input:focus, select:focus, textarea:focus { border-color: var(--duo-blue); background: #f9fcff; }
-        input[type="file"] { padding: 0.8rem; background: #fafafa; cursor: pointer; }
+        
+        /* أيقونات الحالة (صح / خطأ) */
+        .status-icon {
+            position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+            width: 20px; height: 20px; pointer-events: none; opacity: 0; transition: 0.2s;
+        }
+        .input-wrapper.valid .status-icon.check { opacity: 1; color: var(--duo-green); }
+        .input-wrapper.invalid .status-icon.cross { opacity: 1; color: var(--duo-red); }
+        
+        /* استثناءات: لا نضع أيقونة داخل الملف أو النص الطويل بنفس الطريقة */
+        input[type="file"] { padding: 0.8rem; cursor: pointer; }
         input[type="file"]::file-selector-button { margin-left: 10px; padding: 0.4rem 0.8rem; border-radius: 8px; border: none; background: var(--duo-blue); color: white; font-family: 'Cairo'; font-weight: 700; cursor: pointer; }
-        textarea { min-height: 150px; resize: vertical; line-height: 1.6; }
+        textarea { min-height: 150px; resize: vertical; line-height: 1.6; padding-left: 1rem; }
+        
         .word-counter { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 0.85rem; font-weight: 700; }
         .counter-valid { color: var(--duo-green); } .counter-invalid { color: var(--duo-red); }
         .error-msg { color: var(--duo-red); font-size: 0.8rem; margin-top: 6px; display: none; font-weight: 700; }
         .input-error { border-color: var(--duo-red) !important; background: #fffafa; }
+        
         .duo-btn { width: 100%; padding: 1rem; border-radius: var(--radius-lg); font-weight: 800; font-size: 1.1rem; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: transform 0.1s, box-shadow 0.1s; margin-top: 1rem; }
         .btn-primary { background: var(--duo-green); color: white; box-shadow: 0 5px 0 var(--duo-green-shadow); }
         .btn-secondary { background: white; color: var(--text-gray); border: 2px solid var(--border-light); box-shadow: 0 5px 0 var(--border-light); }
         .duo-btn:active { transform: translateY(5px); box-shadow: none !important; }
         .duo-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; box-shadow: none; }
+        
         .step { display: none; animation: fadeIn 0.4s ease; } .step.active { display: block; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
         .success-screen { text-align: center; padding: 2rem 1rem; display: none; max-width: 500px; margin: 0 auto; width: 100%; }
         .success-screen.active { display: block; animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
         .success-icon { width: 100px; height: 100px; background: var(--duo-green); border-radius: 50%; margin: 0 auto 1.5rem; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 0 var(--duo-green-shadow); }
@@ -60,9 +82,11 @@
         .steps-list li { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 1rem; font-size: 0.9rem; color: var(--text-gray); line-height: 1.5; }
         .step-num { background: var(--duo-green); color: white; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 800; flex-shrink: 0; margin-top: 2px; }
         @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        
         #toast-box { position: fixed; top: 2rem; left: 50%; transform: translateX(-50%); z-index: 300; width: 90%; max-width: 350px; pointer-events: none; }
         .toast { background: var(--text-black); color: white; padding: 1rem 1.5rem; border-radius: 50px; font-weight: 700; font-size: 0.9rem; box-shadow: 0 10px 30px rgba(0,0,0,0.15); animation: slideDown 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); text-align: center; margin-bottom: 10px; }
         @keyframes slideDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        
         .checkbox-wrapper { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; }
         .checkbox-wrapper input { width: 24px; height: 24px; accent-color: var(--duo-green); margin-top: 2px; }
         .recommended-badge { display: inline-flex; align-items: center; gap: 4px; background: #e8f5e9; color: var(--duo-green-shadow); padding: 2px 8px; border-radius: 50px; font-size: 0.75rem; font-weight: 800; margin-right: 8px; vertical-align: middle; }
@@ -72,8 +96,7 @@
 <body>
     <header class="minimal-header">
         <div class="logo">PolyWrites</div>
-        <!-- === إصلاح رابط العودة ليعمل من داخل مجلد register/ === -->
-        <a href="index.html" class="back-link"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> عودة</a>
+        <a href="../mainP/index.html" class="back-link"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> عودة</a>
     </header>
     <div class="progress-container" id="progressContainer">
         <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width: 33%"></div></div>
@@ -85,20 +108,61 @@
             <div class="step active" data-step="1">
                 <h2 class="text-black" style="margin-bottom: 1.5rem; font-size: 1.4rem;">من أنت؟ <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align: middle; margin-right: 4px;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></h2>
                 
-                <div class="form-group"><label>الاسم الكامل <span style="color:var(--duo-red)">*</span></label><input type="text" id="fullName" required placeholder="الاسم الثلاثي كما في البطاقة" /><div class="error-msg">يرجى إدخال الاسم الكامل</div></div>
+                <div class="form-group">
+                    <label>الاسم الكامل <span style="color:var(--duo-red)">*</span></label>
+                    <div class="input-wrapper">
+                        <input type="text" id="fullName" required placeholder="الاسم الثلاثي كما في البطاقة" />
+                        <svg class="status-icon check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                        <svg class="status-icon cross" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    </div>
+                    <div class="error-msg">يرجى إدخال الاسم الكامل</div>
+                </div>
                 
-                <!-- === إضافة تحقق فعلي من صيغة البريد الإلكتروني === -->
-                <div class="form-group"><label>البريد الإلكتروني الجامعي <span style="color:var(--duo-red)">*</span></label><input type="email" id="email" required placeholder="name@univ.dz" /><div class="error-msg">يرجى إدخال بريد إلكتروني صحيح</div></div>
+                <div class="form-group">
+                    <label>البريد الإلكتروني الجامعي <span style="color:var(--duo-red)">*</span></label>
+                    <div class="input-wrapper">
+                        <input type="email" id="email" required placeholder="name@univ.dz" />
+                        <svg class="status-icon check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                        <svg class="status-icon cross" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    </div>
+                    <div class="error-msg">يرجى إدخال بريد إلكتروني صحيح</div>
+                </div>
+
+                <div class="form-group">
+                    <label>الجامعة <span style="color:var(--duo-red)">*</span></label>
+                    <div class="input-wrapper">
+                        <select id="university" required>
+                            <option value="">اختر جامعتك...</option>
+                            <option value="جامعة قسنطينة 1" selected>جامعة قسنطينة 1</option>
+                            <option value="جامعة قسنطينة 2">جامعة قسنطينة 2</option>
+                            <option value="جامعة قسنطينة 3">جامعة قسنطينة 3</option>
+                            <option value="أخرى">أخرى</option>
+                        </select>
+                        <svg class="status-icon check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                        <svg class="status-icon cross" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    </div>
+                    <div class="error-msg">يرجى اختيار الجامعة</div>
+                </div>
                 
-                <div class="form-group"><label>رقم الهاتف <span style="color:var(--duo-red)">*</span></label><input type="tel" id="phone" required placeholder="07XXXXXXXX" /><div class="error-msg">يرجى إدخال رقم هاتف صحيح</div></div>
+                <div class="form-group">
+                    <label>رقم الهاتف <span style="color:var(--duo-red)">*</span></label>
+                    <div class="input-wrapper">
+                        <input type="tel" id="phone" required placeholder="07XXXXXXXX" />
+                        <svg class="status-icon check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                        <svg class="status-icon cross" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    </div>
+                    <div class="error-msg">يرجى إدخال رقم هاتف صحيح</div>
+                </div>
                 
-                <!-- حقل إثبات الهوية المحدث مع تمييز بصري لحقل الملف -->
+                <!-- حقل إثبات الهوية -->
                 <div class="form-group">
                     <label>إثبات الطالبية <span style="color:var(--duo-red)">*</span><span class="recommended-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg> مستحسن: الرقم الجامعي</span></label>
-                    <input type="text" id="studentId" placeholder="أدخل رقمك الجامعي للتحقق السريع" />
+                    <div class="input-wrapper">
+                        <input type="text" id="studentId" placeholder="أدخل رقمك الجامعي للتحقق السريع" />
+                        <svg class="status-icon check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                    </div>
                     <span class="alt-option-text">أو يمكنك رفع صورة البطاقة الجامعية كبديل:</span>
                     <input type="file" id="studentCard" accept="image/*" style="margin-top: 8px;" />
-                    <!-- رسالة خطأ مخصصة لحقل الملف تظهر تحته مباشرة -->
                     <div class="error-msg" id="err_studentCard" style="margin-top: 4px;">يجب رفع صورة واضحة للبطاقة</div>
                     <div class="error-msg" id="err_identity">يرجى إدخال الرقم الجامعي أو رفع صورة البطاقة</div>
                 </div>
@@ -109,8 +173,41 @@
             <!-- الخطوة 2: الكتابة -->
             <div class="step" data-step="2">
                 <h2 class="text-black" style="margin-bottom: 1.5rem; font-size: 1.4rem;">أطلق العنان لقلمك <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align: middle; margin-right: 4px;"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></h2>
-                <div class="form-group"><label>عنوان المشاركة <span style="color:var(--duo-red)">*</span></label><input type="text" id="storyTitle" required placeholder="عنوان جذاب ومبتكر..." /><div class="error-msg">يرجى كتابة العنوان</div></div>
-                <div class="form-group"><label>نص المشاركة <span style="color:var(--duo-red)">*</span></label><textarea id="storyContent" required placeholder="اكتب قصتك أو مقالك هنا... (بين 150 و 400 كلمة)" oninput="updateWordCount()"></textarea><div class="word-counter"><span id="wordCountText" class="text-gray">0 كلمة</span><span class="text-gray" style="font-size: 0.75rem;">المطلوب: 150 - 400</span></div><div class="error-msg" id="err_words">عدد الكلمات خارج النطاق المطلوب!</div></div>
+                
+                <!-- === إضافة خانة نوع المشاركة بجانب العنوان === -->
+                <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem;">
+                    <div class="form-group" style="flex: 2; margin-bottom: 0;">
+                        <label>عنوان المشاركة <span style="color:var(--duo-red)">*</span></label>
+                        <div class="input-wrapper">
+                            <input type="text" id="storyTitle" required placeholder="عنوان جذاب..." />
+                            <svg class="status-icon check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                            <svg class="status-icon cross" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                        </div>
+                        <div class="error-msg">يرجى كتابة العنوان</div>
+                    </div>
+                    
+                    <div class="form-group" style="flex: 1; margin-bottom: 0;">
+                        <label>نوع المشاركة <span style="color:var(--duo-red)">*</span></label>
+                        <div class="input-wrapper">
+                            <select id="categoryType" required style="height: 100%;">
+                                <option value="">اختر...</option>
+                                <option value="short_story">قصة قصيرة</option>
+                                <option value="literary_essay">مقال أدبي</option>
+                                <option value="novel_excerpt">مقتطف روائي</option>
+                            </select>
+                            <svg class="status-icon check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                            <svg class="status-icon cross" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                        </div>
+                        <div class="error-msg">اختر النوع</div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>نص المشاركة <span style="color:var(--duo-red)">*</span></label>
+                    <textarea id="storyContent" required placeholder="اكتب قصتك أو مقالك هنا... (بين 150 و 400 كلمة)" oninput="updateWordCount()"></textarea>
+                    <div class="word-counter"><span id="wordCountText" class="text-gray">0 كلمة</span><span class="text-gray" style="font-size: 0.75rem;">المطلوب: 150 - 400</span></div>
+                    <div class="error-msg" id="err_words">عدد الكلمات خارج النطاق المطلوب!</div>
+                </div>
                 <div style="display: flex; gap: 1rem;"><button type="button" class="duo-btn btn-secondary prev-btn" style="flex: 1;">السابق</button><button type="button" class="duo-btn btn-primary next-btn" style="flex: 2;">التالي <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button></div>
             </div>
 
@@ -135,13 +232,11 @@
                     <li><span class="step-num">4</span><span>سيتم تكريم الفائزين في الحفل الختامي المقرر بتاريخ <strong>26 ماي 2027</strong>.</span></li>
                 </ul>
             </div>
-            <!-- === إصلاح رابط العودة في شاشة النجاح === -->
-            <a href="index.html" class="duo-btn btn-primary" style="text-decoration: none; max-width: 250px; margin: 0 auto;">العودة للرئيسية <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></a>
+            <a href="../mainP/index.html" class="duo-btn btn-primary" style="text-decoration: none; max-width: 250px; margin: 0 auto;">العودة للرئيسية <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></a>
         </div>
     </main>
     <div id="toast-box"></div>
     <script>
-        // --- إعدادات Firebase المحدثة ---
         const firebaseConfig = {
             apiKey: "AIzaSyC1L1QrTipQM8_5C1ZJ6bXlkiNkKY4W7oE",
             authDomain: "polywrites-89f71.firebaseapp.com",
@@ -168,54 +263,77 @@
             window.scrollTo({ top: 0, behavior: "smooth" });
         }
 
+        // دالة مساعدة لتحديث حالة الأيقونات
+        function updateFieldStatus(input, isValid) {
+            const wrapper = input.closest('.input-wrapper');
+            if (!wrapper) return;
+            if (isValid) {
+                wrapper.classList.add('valid');
+                wrapper.classList.remove('invalid');
+            } else {
+                wrapper.classList.add('invalid');
+                wrapper.classList.remove('valid');
+            }
+        }
+
         function validateStep(idx) {
             const el = steps[idx];
             let valid = true;
             el.querySelectorAll('.error-msg').forEach(e => e.style.display = 'none');
             el.querySelectorAll('.input-error').forEach(e => e.classList.remove('input-error'));
             
-            // تحقق عام للحقول النصية المطلوبة
-            el.querySelectorAll("input[required]:not([type='file']), textarea[required]").forEach(input => {
-                // === التحقق الفعلي من صيغة البريد الإلكتروني ===
-                if (input.type === 'email' && !input.checkValidity()) {
+            // إعادة تعيين الأيقونات
+            el.querySelectorAll('.input-wrapper').forEach(w => {
+                w.classList.remove('valid', 'invalid');
+            });
+
+            // تحقق عام للحقول النصية والقوائم
+            el.querySelectorAll("input[required]:not([type='file']), select[required], textarea[required]").forEach(input => {
+                const isEmailValid = input.type === 'email' ? input.checkValidity() : true;
+                const hasValue = input.value.trim().length > 0;
+                
+                if ((input.type === 'email' && !isEmailValid) || (!hasValue)) {
                     input.classList.add("input-error");
                     input.nextElementSibling?.classList.contains('error-msg') && (input.nextElementSibling.style.display = 'block');
+                    updateFieldStatus(input, false);
                     valid = false;
-                } else if (!input.value.trim()) {
-                    input.classList.add("input-error");
-                    input.nextElementSibling?.classList.contains('error-msg') && (input.nextElementSibling.style.display = 'block');
-                    valid = false;
+                } else {
+                    updateFieldStatus(input, true);
                 }
             });
 
-            // === إصلاح فقدان رسالة الخطأ عند فشل حقول الهوية ===
+            // تحقق خاص لإثبات الهوية
             if (idx === 0) {
                 const studentId = document.getElementById('studentId').value.trim();
                 const studentCard = document.getElementById('studentCard').files.length > 0;
+                const idWrapper = document.getElementById('studentId').closest('.input-wrapper');
                 
                 if (!studentId && !studentCard) {
                     document.getElementById('err_identity').style.display = 'block';
                     document.getElementById('studentId').classList.add('input-error');
-                    // تمييز حقل الملف بصرياً وإظهار رسالته الخاصة
+                    if(idWrapper) idWrapper.classList.add('invalid');
                     document.getElementById('studentCard').classList.add('input-error');
                     document.getElementById('err_studentCard').style.display = 'block';
                     valid = false;
                 } else if (studentCard) {
-                    // التأكد من أن الملف صورة فعلية
                     const file = document.getElementById('studentCard').files[0];
                     if (!file.type.startsWith('image/')) {
                         document.getElementById('err_studentCard').textContent = 'يرجى رفع ملف صورة فقط (JPG, PNG)';
                         document.getElementById('err_studentCard').style.display = 'block';
                         document.getElementById('studentCard').classList.add('input-error');
                         valid = false;
+                    } else if (idWrapper) {
+                         // إذا رفع صورة، نعتبر حقل الرقم صحيحاً بصرياً
+                         idWrapper.classList.add('valid');
                     }
+                } else if (studentId && idWrapper) {
+                    idWrapper.classList.add('valid');
                 }
             }
 
-            // === منع التحايل على حد الكلمات عبر اللصق أو المسافات الخاصة ===
+            // تحقق الكلمات
             if (idx === 1) {
                 const rawText = document.getElementById('storyContent').value;
-                // تنظيف النص من المسافات الزائدة والرموز غير المرئية قبل العد
                 const cleanText = rawText.replace(/[\u200B-\u200D\uFEFF]/g, '').trim();
                 const words = cleanText ? cleanText.split(/\s+/).length : 0;
                 
@@ -261,7 +379,6 @@
             setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 3000);
         }
 
-        // === إصلاح رفع الصورة وحفظها في Firebase Storage ===
         document.getElementById('contestForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             if (!validateStep(currentStep)) return;
@@ -276,7 +393,6 @@
                 let cardUrl = null;
                 let identityMethod = 'none';
 
-                // رفع الصورة إذا تم اختيارها ولم يتم إدخال رقم جامعي
                 if (cardFile && !studentIdVal) {
                     const storageRef = storage.ref(`student_cards/${Date.now()}_${cardFile.name}`);
                     const snapshot = await storageRef.put(cardFile);
@@ -286,13 +402,16 @@
                     identityMethod = 'student_id';
                 }
                 
+                // === إرسال البيانات الجديدة (النوع والجامعة) ===
                 const data = {
                     fullName: document.getElementById('fullName').value,
                     email: document.getElementById('email').value,
                     phone: document.getElementById('phone').value,
+                    university: document.getElementById('university').value, // جديد
+                    categoryType: document.getElementById('categoryType').value, // جديد
                     identityMethod: identityMethod,
                     studentId: studentIdVal || null,
-                    studentCardUrl: cardUrl, // حفظ رابط الصورة في Firestore
+                    studentCardUrl: cardUrl,
                     title: document.getElementById('storyTitle').value,
                     content: document.getElementById('storyContent').value,
                     wordCount: document.getElementById('storyContent').value.replace(/[\u200B-\u200D\uFEFF]/g, '').trim().split(/\s+/).length,
