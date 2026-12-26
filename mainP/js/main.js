@@ -63,7 +63,7 @@ document.addEventListener('DOMContentLoaded', () => {
             
             // التوجيه بعد وقت قصير جداً لضمان ظهور الإشعار
             setTimeout(() => {
-                window.location.href = 'register.html';
+                window.location.href = '../register/register.html';
             }, 600);
         });
     }
