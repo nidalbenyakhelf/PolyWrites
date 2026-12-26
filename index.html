@@ -2,10 +2,9 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <!-- السماح بالتكبير المحدود لتحسين الوصول -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0, user-scalable=yes">
     <title>مسابقة الإبداع الكتابي | Polymathis Club</title>
-    <link rel="stylesheet" href="mainP/css/style.css">
+    <link rel="stylesheet" href="css/style.css">
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
@@ -47,10 +46,10 @@
 
         <!-- منطقة الصورة -->
         <div class="image-area">
-            <img src="mainP/assets/hero.png" alt="توضيح إبداعي للمسابقة" class="hero-img contain-img">
+            <img src="assets/hero.png" alt="توضيح إبداعي للمسابقة" class="hero-img contain-img">
         </div>
 
-        <!-- الأزرار الستة (أيقونات SVG فقط) -->
+        <!-- الأزرار الستة -->
         <div class="info-buttons-grid six-grid">
             <button class="duo-btn purple" onclick="openModal('tech-modal')">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
@@ -78,9 +77,103 @@
             </button>
         </div>
 
-        <!-- الأسئلة الشائعة المحدثة -->
+        <!-- === القسم الجديد: الخط الزمني المستقل === -->
+        <section class="timeline-section">
+            <h3 class="text-black section-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                رحلة المسابقة
+            </h3>
+            
+            <div class="timeline-wrapper" id="mainTimeline">
+                <!-- المرحلة 1 -->
+                <div class="timeline-step" data-date="2026-12-22">
+                    <div class="step-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                    </div>
+                    <div class="step-content">
+                        <span class="step-date">22 - 25 ديسمبر</span>
+                        <h4 class="step-title">الإعلان وفتح التسجيل</h4>
+                        <p class="step-desc">نشر الفيديو الترويجي وتفاصيل المشاركة.</p>
+                    </div>
+                </div>
+
+                <!-- المرحلة 2 -->
+                <div class="timeline-step" data-date="2026-12-25">
+                    <div class="step-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+                    </div>
+                    <div class="step-content">
+                        <span class="step-date">25 ديسمبر - 05 جانفي</span>
+                        <h4 class="step-title">استقبال المشاركات</h4>
+                        <p class="step-desc">12 يوماً للكتابة + بدء الفرز الأولي.</p>
+                    </div>
+                </div>
+
+                <!-- المرحلة 3 -->
+                <div class="timeline-step" data-date="2027-01-06">
+                    <div class="step-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    </div>
+                    <div class="step-content">
+                        <span class="step-date">06 - 07 جانفي</span>
+                        <h4 class="step-title">الفرز وإخفاء الهوية</h4>
+                        <p class="step-desc">ترميز الأعمال لضمان النزاهة.</p>
+                    </div>
+                </div>
+
+                <!-- المرحلة 4 -->
+                <div class="timeline-step" data-date="2027-01-08">
+                    <div class="step-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    </div>
+                    <div class="step-content">
+                        <span class="step-date">08 - 12 جانفي</span>
+                        <h4 class="step-title">تقييم المرحلة الأولى</h4>
+                        <p class="step-desc">اختيار أفضل 10 أعمال للتأهل.</p>
+                    </div>
+                </div>
+
+                <!-- المرحلة 5 -->
+                <div class="timeline-step" data-date="2027-01-13">
+                    <div class="step-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    </div>
+                    <div class="step-content">
+                        <span class="step-date">13 جانفي</span>
+                        <h4 class="step-title">قائمة الـ 10 المتأهلين</h4>
+                        <p class="step-desc">الإعلان الرسمي عن أسماء النهائيات.</p>
+                    </div>
+                </div>
+
+                <!-- المرحلة 6 -->
+                <div class="timeline-step" data-date="2027-01-15">
+                    <div class="step-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                    </div>
+                    <div class="step-content">
+                        <span class="step-date">15 - 17 جانفي</span>
+                        <h4 class="step-title">الورشة والتكليف</h4>
+                        <p class="step-desc">دورة تكوينية + موضوع الإلقاء النهائي.</p>
+                    </div>
+                </div>
+
+                <!-- المرحلة 7 -->
+                <div class="timeline-step final-step" data-date="2027-01-26">
+                    <div class="step-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
+                    </div>
+                    <div class="step-content">
+                        <span class="step-date">26 جانفي</span>
+                        <h4 class="step-title">الحفل الختامي والإلقاء</h4>
+                        <p class="step-desc">تقييم الإلقاء (5 نقاط) + تتويج الفائزين.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- الأسئلة الشائعة -->
         <section class="faq-section">
-            <h3 class="text-black" style="margin-bottom: 1rem; font-size: 1.1rem; display: flex; align-items: center; gap: 8px;">
+            <h3 class="text-black section-title">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
                 أسئلة شائعة
             </h3>
@@ -116,7 +209,7 @@
             </div>
         </section>
 
-        <!-- زر المشاركة الرئيسي (رابط محدث ليتناسب مع مجلد register/) -->
+        <!-- زر المشاركة الرئيسي -->
         <div class="action-area">
             <a href="../register/register.html" id="participate-btn" class="duo-btn primary-green full-width">
                 ابدأ المشاركة الآن
@@ -133,24 +226,9 @@
         <p class="dev-credit text-black">تم التطوير من طرف لجنة التطوير والحلول الرقمية - نادي بوليماتيس</p>
     </footer>
 
-    <!-- القوائم المنبثقة -->
+    <!-- القوائم المنبثقة (تم إزالة tech-modal لأن الجدول أصبح في الصفحة الرئيسية) -->
     <div id="modal-overlay" class="modal-overlay"></div>
     
-    <div id="tech-modal" class="clean-modal">
-        <button class="close-btn">&times;</button>
-        <h2 class="text-black" style="display:flex; align-items:center; gap:8px;">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-            البطاقة التقنية
-        </h2>
-        <ul class="text-gray tech-list">
-            <li><strong>آخر أجل للتسجيل:</strong> 15 جانفي 2027</li>
-            <li><strong>حجم المشاركة:</strong> 150 - 400 كلمة</li>
-            <li><strong>إعلان النتائج:</strong> 24 ماي 2027</li>
-            <li><strong>الحفل الختامي:</strong> 26 ماي 2027</li>
-            <li><strong>اللغة:</strong> العربية الفصحى الحديثة</li>
-        </ul>
-    </div>
-
     <div id="integrity-modal" class="clean-modal">
         <button class="close-btn">&times;</button>
         <h2 class="text-black" style="display:flex; align-items:center; gap:8px;">
@@ -233,6 +311,6 @@
     <!-- نظام الإشعارات -->
     <div id="toast-box"></div>
 
-    <script src="mainP/js/main.js"></script>
+    <script src="js/main.js"></script>
 </body>
 </html>
