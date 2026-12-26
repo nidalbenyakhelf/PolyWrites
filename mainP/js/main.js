@@ -2,7 +2,6 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- 1. منطق العداد التنازلي والإخفاء التلقائي ---
     const registrationDeadline = new Date("January 15, 2027 23:59:59").getTime();
     
-    // عناصر الواجهة التي سنتحكم بها
     const participateBtn = document.getElementById('participate-btn');
     const deadlineNote = document.querySelector('.deadline-note');
     const countdownContainer = document.getElementById('countdown');
@@ -12,7 +11,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const distance = registrationDeadline - now;
         
         if (distance < 0) {
-            // عند انتهاء الوقت: إخفاء العداد والزر والملاحظة
             if (countdownContainer) countdownContainer.innerHTML = "<span class='text-black' style='font-weight:800;'>⛔ انتهى موعد التسجيل</span>";
             if (participateBtn) participateBtn.style.display = 'none';
             if (deadlineNote) deadlineNote.style.display = 'none';
@@ -31,7 +29,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     
     setInterval(updateCountdown, 1000);
-    updateCountdown(); // تشغيل فوري لتجنب التأخير
+    updateCountdown();
 
     // --- 2. إدارة القوائم المنبثقة (Modals) ---
     window.openModal = (id) => {
@@ -54,14 +52,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const overlay = document.getElementById('modal-overlay');
     if (overlay) overlay.addEventListener('click', closeModals);
 
-    // --- 3. زر المشاركة الرئيسي (تم التصحيح للتوجيه الفعلي) ---
+    // --- 3. زر المشاركة الرئيسي ---
     if (participateBtn) {
         participateBtn.addEventListener('click', (e) => {
-            e.preventDefault(); // منع السلوك الافتراضي مؤقتاً لعرض الإشعار
-            
+            e.preventDefault();
             showToast('جاري توجيهك إلى منصة التسجيل...');
-            
-            // التوجيه بعد وقت قصير جداً لضمان ظهور الإشعار
             setTimeout(() => {
                 window.location.href = '../register/register.html';
             }, 600);
@@ -87,7 +82,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // --- 5. إغلاق الأسئلة الشائعة تلقائياً عند فتح سؤال آخر ---
+    // --- 5. إغلاق الأسئلة الشائعة تلقائياً ---
     document.querySelectorAll('.faq-item').forEach(item => {
         item.addEventListener('toggle', () => {
             if (item.open) {
@@ -99,9 +94,44 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     });
+
+    // --- 6. تفعيل الخط الزمني التفاعلي تلقائياً ---
+    updateTimelineStatus();
 });
 
-// --- دالة نظام الإشعارات (تظهر في الأعلى) ---
+// دالة تحديث حالة الخط الزمني بناءً على التاريخ الحالي
+function updateTimelineStatus() {
+    const now = new Date();
+    const steps = document.querySelectorAll('.timeline-step');
+    
+    // تواريخ بداية كل مرحلة (يجب تعديل السنوات حسب الحاجة)
+    const dates = [
+        new Date('2026-12-22'), // الإعلان
+        new Date('2026-12-25'), // استقبال
+        new Date('2027-01-06'), // فرز
+        new Date('2027-01-08'), // تقييم
+        new Date('2027-01-13'), // متأهلين
+        new Date('2027-01-15'), // ورشة
+        new Date('2027-01-26')  // حفل
+    ];
+
+    steps.forEach((step, index) => {
+        step.classList.remove('completed', 'active', 'upcoming');
+        
+        if (now >= dates[index]) {
+            // إذا كان التاريخ الحالي أكبر من تاريخ المرحلة
+            if (index < dates.length - 1 && now < dates[index + 1]) {
+                step.classList.add('active'); // المرحلة الحالية
+            } else {
+                step.classList.add('completed'); // المراحل السابقة
+            }
+        } else {
+            step.classList.add('upcoming'); // المراحل القادمة (رمادية)
+        }
+    });
+}
+
+// --- دالة نظام الإشعارات ---
 function showToast(msg) {
     const box = document.getElementById('toast-box');
     if (!box) return;
