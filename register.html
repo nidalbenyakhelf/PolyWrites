@@ -264,302 +264,323 @@
     </main>
     <div id="toast-box"></div>
     <script>
-        const firebaseConfig = {
-            apiKey: "AIzaSyC1L1QrTipQM8_5C1ZJ6bXlkiNkKY4W7oE",
-            authDomain: "polywrites-89f71.firebaseapp.com",
-            projectId: "polywrites-89f71",
-            storageBucket: "polywrites-89f71.firebasestorage.app",
-            messagingSenderId: "969926361827",
-            appId: "1:969926361827:web:dae84fb683cdc1107cfbd6"
-        };
-        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-        const db = firebase.firestore();
-        const storage = firebase.storage();
+    const firebaseConfig = {
+        apiKey: "AIzaSyC1L1QrTipQM8_5C1ZJ6bXlkiNkKY4W7oE",
+        authDomain: "polywrites-89f71.firebaseapp.com",
+        projectId: "polywrites-89f71",
+        storageBucket: "polywrites-89f71.firebasestorage.app",
+        messagingSenderId: "969926361827",
+        appId: "1:969926361827:web:dae84fb683cdc1107cfbd6"
+    };
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    // لم نعد بحاجة لـ firebase.storage() لأننا سنستخدم Base64
+    const db = firebase.firestore();
 
-        const steps = document.querySelectorAll(".step");
-        const progressFill = document.getElementById('progressFill');
-        const stepLabels = ["البيانات الشخصية", "نص المشاركة", "الموافقة والإرسال"];
-        let currentStep = 0;
+    const steps = document.querySelectorAll(".step");
+    const progressFill = document.getElementById('progressFill');
+    const stepLabels = ["البيانات الشخصية", "نص المشاركة", "الموافقة والإرسال"];
+    let currentStep = 0;
 
-        function showStep(index) {
-            steps.forEach(s => s.classList.remove("active"));
-            steps[index].classList.add("active");
-            progressFill.style.width = `${((index + 1) / steps.length) * 100}%`;
-            document.getElementById('currentStepNum').textContent = index + 1;
-            document.getElementById('stepLabel').textContent = stepLabels[index];
-            window.scrollTo({ top: 0, behavior: "smooth" });
+    function showStep(index) {
+        steps.forEach(s => s.classList.remove("active"));
+        steps[index].classList.add("active");
+        progressFill.style.width = `${((index + 1) / steps.length) * 100}%`;
+        document.getElementById('currentStepNum').textContent = index + 1;
+        document.getElementById('stepLabel').textContent = stepLabels[index];
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // دالة مساعدة لتحديث حالة الأيقونات
+    function updateFieldStatus(input, isValid) {
+        const wrapper = input.closest('.input-wrapper');
+        if (!wrapper) return;
+        if (isValid) {
+            wrapper.classList.add('valid');
+            wrapper.classList.remove('invalid');
+        } else {
+            wrapper.classList.add('invalid');
+            wrapper.classList.remove('valid');
+        }
+    }
+
+    // === منطق تحليل الشعر العمودي ===
+    const MIN_VERSES = 15, MAX_VERSES = 20;
+    const LETTER_REGEX = /[\u0621-\u063A\u0641-\u064A\u0671-\u06D3]/;
+    const SPLIT_REGEX = /\t+| {4,}|(?:^|\s)(?:[*=_~\-–—ـ.…•]{2,}|[*|•…])(?=\s|$)/;
+
+    function parsePoem(raw) {
+        const shatrs = raw.split(/\r\n?|\n|\u2028/)
+            .flatMap(line => line.split(SPLIT_REGEX))
+            .map(s => s.trim())
+            .filter(s => LETTER_REGEX.test(s));
+        
+        const bayts = [];
+        for (let i = 0; i < shatrs.length; i += 2) {
+            bayts.push([shatrs[i], shatrs[i + 1] || '']);
+        }
+        return { bayts, count: Math.floor(shatrs.length / 2), odd: shatrs.length % 2 === 1 };
+    }
+
+    function getLastLetter(s) {
+        return [...s].reverse().find(c => LETTER_REGEX.test(c)) || '';
+    }
+
+    function renderPoetryPreview(poemData) {
+        const previewEl = document.getElementById('poetry-preview');
+        if (!previewEl) return;
+        
+        previewEl.innerHTML = '';
+        
+        if (document.getElementById('categoryType').value !== 'poetry') {
+            previewEl.classList.remove('active');
+            return;
         }
 
-        // دالة مساعدة لتحديث حالة الأيقونات
-        function updateFieldStatus(input, isValid) {
-            const wrapper = input.closest('.input-wrapper');
-            if (!wrapper) return;
-            if (isValid) {
-                wrapper.classList.add('valid');
-                wrapper.classList.remove('invalid');
-            } else {
-                wrapper.classList.add('invalid');
-                wrapper.classList.remove('valid');
-            }
-        }
+        previewEl.classList.add('active');
+        const firstRawi = poemData.bayts[0] ? getLastLetter(poemData.bayts[0][1]) : '';
 
-        // === منطق تحليل الشعر العمودي ===
-        const MIN_VERSES = 15, MAX_VERSES = 20;
-        const LETTER_REGEX = /[\u0621-\u063A\u0641-\u064A\u0671-\u06D3]/;
-        const SPLIT_REGEX = /\t+| {4,}|(?:^|\s)(?:[*=_~\-–—ـ.…•]{2,}|[*|•…])(?=\s|$)/;
-
-        function parsePoem(raw) {
-            const shatrs = raw.split(/\r\n?|\n|\u2028/)
-                .flatMap(line => line.split(SPLIT_REGEX))
-                .map(s => s.trim())
-                .filter(s => LETTER_REGEX.test(s));
+        poemData.bayts.forEach(([sadr, ajz], i) => {
+            const row = document.createElement('div');
+            row.className = 'bayt-row';
             
-            const bayts = [];
-            for (let i = 0; i < shatrs.length; i += 2) {
-                bayts.push([shatrs[i], shatrs[i + 1] || '']);
-            }
-            return { bayts, count: Math.floor(shatrs.length / 2), odd: shatrs.length % 2 === 1 };
-        }
+            const endLetter = getLastLetter(ajz);
+            const isMismatch = endLetter && firstRawi && endLetter !== firstRawi;
 
-        function getLastLetter(s) {
-            return [...s].reverse().find(c => LETTER_REGEX.test(c)) || '';
-        }
+            row.innerHTML = `
+                <span class="bayt-num">${i + 1}</span>
+                <span class="bayt-sadr">${sadr}</span>
+                <span class="bayt-ajz">${ajz || '...'}</span>
+                <span class="bayt-rawi ${isMismatch ? 'mismatch' : ''}" title="${isMismatch ? 'اختلاف في القافية' : ''}">${endLetter}</span>
+            `;
+            previewEl.appendChild(row);
+        });
+    }
 
-        function renderPoetryPreview(poemData) {
-            const previewEl = document.getElementById('poetry-preview');
-            previewEl.innerHTML = '';
-            
-            if (document.getElementById('categoryType').value !== 'poetry') {
-                previewEl.classList.remove('active');
-                return;
-            }
-
-            previewEl.classList.add('active');
-            const firstRawi = poemData.bayts[0] ? getLastLetter(poemData.bayts[0][1]) : '';
-
-            poemData.bayts.forEach(([sadr, ajz], i) => {
-                const row = document.createElement('div');
-                row.className = 'bayt-row';
-                
-                const endLetter = getLastLetter(ajz);
-                const isMismatch = endLetter && firstRawi && endLetter !== firstRawi;
-
-                row.innerHTML = `
-                    <span class="bayt-num">${i + 1}</span>
-                    <span class="bayt-sadr">${sadr}</span>
-                    <span class="bayt-ajz">${ajz || '...'}</span>
-                    <span class="bayt-rawi ${isMismatch ? 'mismatch' : ''}" title="${isMismatch ? 'اختلاف في القافية' : ''}">${endLetter}</span>
-                `;
-                previewEl.appendChild(row);
-            });
-        }
-
-        function validateStep(idx) {
-            const el = steps[idx];
-            let valid = true;
-            el.querySelectorAll('.error-msg').forEach(e => e.style.display = 'none');
-            el.querySelectorAll('.input-error').forEach(e => e.classList.remove('input-error'));
-            
-            // إعادة تعيين الأيقونات
-            el.querySelectorAll('.input-wrapper').forEach(w => {
-                w.classList.remove('valid', 'invalid');
-            });
-
-            // تحقق عام للحقول النصية والقوائم
-            el.querySelectorAll("input[required]:not([type='file']), select[required], textarea[required]").forEach(input => {
-                const isEmailValid = input.type === 'email' ? input.checkValidity() : true;
-                const hasValue = input.value.trim().length > 0;
-                
-                if ((input.type === 'email' && !isEmailValid) || (!hasValue)) {
-                    input.classList.add("input-error");
-                    input.nextElementSibling?.classList.contains('error-msg') && (input.nextElementSibling.style.display = 'block');
-                    updateFieldStatus(input, false);
-                    valid = false;
-                } else {
-                    updateFieldStatus(input, true);
-                }
-            });
-
-            // تحقق خاص لإثبات الهوية
-            if (idx === 0) {
-                const studentId = document.getElementById('studentId').value.trim();
-                const studentCard = document.getElementById('studentCard').files.length > 0;
-                const idWrapper = document.getElementById('studentId').closest('.input-wrapper');
-                
-                if (!studentId && !studentCard) {
-                    document.getElementById('err_identity').style.display = 'block';
-                    document.getElementById('studentId').classList.add('input-error');
-                    if(idWrapper) idWrapper.classList.add('invalid');
-                    document.getElementById('studentCard').classList.add('input-error');
-                    document.getElementById('err_studentCard').style.display = 'block';
-                    valid = false;
-                } else if (studentCard) {
-                    const file = document.getElementById('studentCard').files[0];
-                    if (!file.type.startsWith('image/')) {
-                        document.getElementById('err_studentCard').textContent = 'يرجى رفع ملف صورة فقط (JPG, PNG)';
-                        document.getElementById('err_studentCard').style.display = 'block';
-                        document.getElementById('studentCard').classList.add('input-error');
-                        valid = false;
-                    } else if (idWrapper) {
-                         idWrapper.classList.add('valid');
-                    }
-                } else if (studentId && idWrapper) {
-                    idWrapper.classList.add('valid');
-                }
-            }
-
-            // تحقق الكلمات/الأبيات حسب النوع المختار
-            if (idx === 1) {
-                const category = document.getElementById('categoryType').value;
-                const rawText = document.getElementById('storyContent').value;
-                let validCount = false;
-
-                if (category === 'poetry') {
-                    const poem = parsePoem(rawText);
-                    renderPoetryPreview(poem);
-                    validCount = !poem.odd && poem.count >= MIN_VERSES && poem.count <= MAX_VERSES;
-                    
-                    if (poem.odd) {
-                        document.getElementById('err_words').textContent = 'يوجد شطر بلا مقابل، أكمل البيت أو احذف الشطر الزائد.';
-                    }
-                } else {
-                    const cleanText = rawText.replace(/[\u200B-\u200D\uFEFF]/g, '').trim();
-                    const words = cleanText ? cleanText.split(/\s+/).length : 0;
-                    if (category === 'short_story') validCount = words >= 500 && words <= 800;
-                    else if (category === 'literary_essay') validCount = words >= 600 && words <= 1000;
-                }
-
-                if (!validCount) {
-                    document.getElementById('err_words').style.display = 'block';
-                    document.getElementById('storyContent').classList.add('input-error');
-                    valid = false;
-                }
-            }
-            
-            if (idx === 2) {
-                if (!document.getElementById("originalityCheck").checked) { document.getElementById("err_originality").style.display = 'block'; valid = false; }
-                if (!document.getElementById("rulesCheck").checked) { document.getElementById("err_rules").style.display = 'block'; valid = false; }
-            }
-            return valid;
-        }
-
-        document.addEventListener('click', (e) => {
-            const next = e.target.closest('.next-btn');
-            const prev = e.target.closest('.prev-btn');
-            if (next) {
-                if (validateStep(currentStep)) { currentStep++; showStep(currentStep); } 
-                else { showToast('يرجى تصحيح الأخطاء المحددة باللون الأحمر'); }
-            }
-            if (prev && currentStep > 0) { currentStep--; showStep(currentStep); }
+    function validateStep(idx) {
+        const el = steps[idx];
+        let valid = true;
+        el.querySelectorAll('.error-msg').forEach(e => e.style.display = 'none');
+        el.querySelectorAll('.input-error').forEach(e => e.classList.remove('input-error'));
+        
+        // إعادة تعيين الأيقونات
+        el.querySelectorAll('.input-wrapper').forEach(w => {
+            w.classList.remove('valid', 'invalid');
         });
 
-        // تحديث عداد الكلمات/الأبيات ديناميكياً وتغيير شكل الحقل
-        function updateWordCount() {
-            const rawText = document.getElementById('storyContent').value;
-            const category = document.getElementById('categoryType').value;
-            const counterEl = document.getElementById('wordCountText');
-            const limitEl = document.getElementById('limitText');
-            const textarea = document.getElementById('storyContent');
+        // تحقق عام للحقول النصية والقوائم
+        el.querySelectorAll("input[required]:not([type='file']), select[required], textarea[required]").forEach(input => {
+            const isEmailValid = input.type === 'email' ? input.checkValidity() : true;
+            const hasValue = input.value.trim().length > 0;
             
-            let count = 0;
-            let limitText = "يرجى اختيار النوع أولاً";
-            let isValid = false;
+            if ((input.type === 'email' && !isEmailValid) || (!hasValue)) {
+                input.classList.add("input-error");
+                input.nextElementSibling?.classList.contains('error-msg') && (input.nextElementSibling.style.display = 'block');
+                updateFieldStatus(input, false);
+                valid = false;
+            } else {
+                updateFieldStatus(input, true);
+            }
+        });
 
-            // تغيير شكل الحقل بناءً على النوع
+        // تحقق خاص لإثبات الهوية
+        if (idx === 0) {
+            const studentId = document.getElementById('studentId').value.trim();
+            const studentCard = document.getElementById('studentCard').files.length > 0;
+            const idWrapper = document.getElementById('studentId').closest('.input-wrapper');
+            
+            if (!studentId && !studentCard) {
+                document.getElementById('err_identity').style.display = 'block';
+                document.getElementById('studentId').classList.add('input-error');
+                if(idWrapper) idWrapper.classList.add('invalid');
+                document.getElementById('studentCard').classList.add('input-error');
+                document.getElementById('err_studentCard').style.display = 'block';
+                valid = false;
+            } else if (studentCard) {
+                const file = document.getElementById('studentCard').files[0];
+                if (!file.type.startsWith('image/')) {
+                    document.getElementById('err_studentCard').textContent = 'يرجى رفع ملف صورة فقط (JPG, PNG)';
+                    document.getElementById('err_studentCard').style.display = 'block';
+                    document.getElementById('studentCard').classList.add('input-error');
+                    valid = false;
+                } else if (idWrapper) {
+                     idWrapper.classList.add('valid');
+                }
+            } else if (studentId && idWrapper) {
+                idWrapper.classList.add('valid');
+            }
+        }
+
+        // تحقق الكلمات/الأبيات حسب النوع المختار
+        if (idx === 1) {
+            const category = document.getElementById('categoryType').value;
+            const rawText = document.getElementById('storyContent').value;
+            let validCount = false;
+
             if (category === 'poetry') {
-                textarea.classList.add('poetry-mode');
-                textarea.placeholder = "اكتب أبياتك هنا...\n(كل سطرين يُحسبان كبيت واحد)";
-                
                 const poem = parsePoem(rawText);
                 renderPoetryPreview(poem);
+                validCount = !poem.odd && poem.count >= MIN_VERSES && poem.count <= MAX_VERSES;
                 
-                count = poem.count; 
-                limitText = `المطلوب: ${MIN_VERSES} - ${MAX_VERSES} بيتاً`;
-                isValid = !poem.odd && count >= MIN_VERSES && count <= MAX_VERSES;
+                if (poem.odd) {
+                    document.getElementById('err_words').textContent = 'يوجد شطر بلا مقابل، أكمل البيت أو احذف الشطر الزائد.';
+                }
             } else {
-                textarea.classList.remove('poetry-mode');
-                textarea.placeholder = "اكتب نصك هنا...";
-                document.getElementById('poetry-preview').classList.remove('active');
-                
                 const cleanText = rawText.replace(/[\u200B-\u200D\uFEFF]/g, '').trim();
-                count = cleanText ? cleanText.split(/\s+/).length : 0;
-                
-                if (category === 'short_story') {
-                    limitText = "المطلوب: 500 - 800 كلمة";
-                    isValid = count >= 500 && count <= 800;
-                } else if (category === 'literary_essay') {
-                    limitText = "المطلوب: 600 - 1000 كلمة";
-                    isValid = count >= 600 && count <= 1000;
-                }
+                const words = cleanText ? cleanText.split(/\s+/).length : 0;
+                if (category === 'short_story') validCount = words >= 500 && words <= 800;
+                else if (category === 'literary_essay') validCount = words >= 600 && words <= 1000;
             }
 
-            counterEl.textContent = count + (category === 'poetry' ? ' بيت' : ' كلمة');
-            limitEl.textContent = limitText;
-            counterEl.className = isValid ? 'counter-valid' : 'counter-invalid';
-        }
-
-        function showToast(msg) {
-            const box = document.getElementById('toast-box');
-            const t = document.createElement('div');
-            t.className = 'toast';
-            t.textContent = msg;
-            box.appendChild(t);
-            setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 3000);
-        }
-
-        document.getElementById('contestForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            if (!validateStep(currentStep)) return;
-            
-            const btn = document.getElementById('submitBtn');
-            btn.disabled = true;
-            btn.innerHTML = 'جاري الإرسال... <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="animation: spin 1s linear infinite;"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>';
-            
-            try {
-                const studentIdVal = document.getElementById('studentId').value.trim();
-                const cardFile = document.getElementById('studentCard').files[0];
-                let cardUrl = null;
-                let identityMethod = 'none';
-
-                if (cardFile && !studentIdVal) {
-                    const storageRef = storage.ref(`student_cards/${Date.now()}_${cardFile.name}`);
-                    const snapshot = await storageRef.put(cardFile);
-                    cardUrl = await snapshot.ref.getDownloadURL();
-                    identityMethod = 'card_image';
-                } else if (studentIdVal) {
-                    identityMethod = 'student_id';
-                }
-                
-                // إرسال البيانات مع تحديث اسم الجامعة ونوع المشاركة
-                const data = {
-                    fullName: document.getElementById('fullName').value,
-                    email: document.getElementById('email').value,
-                    phone: document.getElementById('phone').value,
-                    university: "جامعة يحيى فارس", // تحديث حسب تعليمات المشرفة
-                    categoryType: document.getElementById('categoryType').value,
-                    identityMethod: identityMethod,
-                    studentId: studentIdVal || null,
-                    studentCardUrl: cardUrl,
-                    title: document.getElementById('storyTitle').value,
-                    content: document.getElementById('storyContent').value,
-                    wordCount: document.getElementById('storyContent').value.replace(/[\u200B-\u200D\uFEFF]/g, '').trim().split(/\s+/).length,
-                    submittedAt: firebase.firestore.FieldValue.serverTimestamp(),
-                    status: 'pending_review',
-                    approved: false
-                };
-                
-                await db.collection('writing_contest_submissions').add(data);
-                document.querySelector('form').style.display = 'none';
-                document.getElementById('progressContainer').style.display = 'none';
-                document.getElementById('successScreen').classList.add('active');
-                showToast('تم استلام مشاركتك بنجاح!');
-            } catch (err) {
-                console.error(err);
-                showToast('حدث خطأ تقني، يرجى المحاولة لاحقاً');
-                btn.disabled = false;
-                btn.innerHTML = 'إرسال المشاركة <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>';
+            if (!validCount) {
+                document.getElementById('err_words').style.display = 'block';
+                document.getElementById('storyContent').classList.add('input-error');
+                valid = false;
             }
+        }
+        
+        if (idx === 2) {
+            if (!document.getElementById("originalityCheck").checked) { document.getElementById("err_originality").style.display = 'block'; valid = false; }
+            if (!document.getElementById("rulesCheck").checked) { document.getElementById("err_rules").style.display = 'block'; valid = false; }
+        }
+        return valid;
+    }
+
+    document.addEventListener('click', (e) => {
+        const next = e.target.closest('.next-btn');
+        const prev = e.target.closest('.prev-btn');
+        if (next) {
+            if (validateStep(currentStep)) { currentStep++; showStep(currentStep); } 
+            else { showToast('يرجى تصحيح الأخطاء المحددة باللون الأحمر'); }
+        }
+        if (prev && currentStep > 0) { currentStep--; showStep(currentStep); }
+    });
+
+    // تحديث عداد الكلمات/الأبيات ديناميكياً وتغيير شكل الحقل
+    function updateWordCount() {
+        const rawText = document.getElementById('storyContent').value;
+        const category = document.getElementById('categoryType').value;
+        const counterEl = document.getElementById('wordCountText');
+        const limitEl = document.getElementById('limitText');
+        const textarea = document.getElementById('storyContent');
+        
+        let count = 0;
+        let limitText = "يرجى اختيار النوع أولاً";
+        let isValid = false;
+
+        // تغيير شكل الحقل بناءً على النوع
+        if (category === 'poetry') {
+            textarea.classList.add('poetry-mode');
+            textarea.placeholder = "اكتب أبياتك هنا...\n(كل سطرين يُحسبان كبيت واحد)";
+            
+            const poem = parsePoem(rawText);
+            renderPoetryPreview(poem);
+            
+            count = poem.count; 
+            limitText = `المطلوب: ${MIN_VERSES} - ${MAX_VERSES} بيتاً`;
+            isValid = !poem.odd && count >= MIN_VERSES && count <= MAX_VERSES;
+        } else {
+            textarea.classList.remove('poetry-mode');
+            textarea.placeholder = "اكتب نصك هنا...";
+            const preview = document.getElementById('poetry-preview');
+            if(preview) preview.classList.remove('active');
+            
+            const cleanText = rawText.replace(/[\u200B-\u200D\uFEFF]/g, '').trim();
+            count = cleanText ? cleanText.split(/\s+/).length : 0;
+            
+            if (category === 'short_story') {
+                limitText = "المطلوب: 500 - 800 كلمة";
+                isValid = count >= 500 && count <= 800;
+            } else if (category === 'literary_essay') {
+                limitText = "المطلوب: 600 - 1000 كلمة";
+                isValid = count >= 600 && count <= 1000;
+            }
+        }
+
+        counterEl.textContent = count + (category === 'poetry' ? ' بيت' : ' كلمة');
+        limitEl.textContent = limitText;
+        counterEl.className = isValid ? 'counter-valid' : 'counter-invalid';
+    }
+
+    function showToast(msg) {
+        const box = document.getElementById('toast-box');
+        const t = document.createElement('div');
+        t.className = 'toast';
+        t.textContent = msg;
+        box.appendChild(t);
+        setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 3000);
+    }
+
+    // دالة تحويل الملف إلى Base64 لتخزينه في Firestore بدلاً من Storage
+    function convertToBase64(file) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = error => reject(error);
         });
-    </script>
+    }
+
+    document.getElementById('contestForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!validateStep(currentStep)) return;
+        
+        const btn = document.getElementById('submitBtn');
+        btn.disabled = true;
+        btn.innerHTML = 'جاري الإرسال... <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="animation: spin 1s linear infinite;"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>';
+        
+        try {
+            const studentIdVal = document.getElementById('studentId').value.trim();
+            const cardFile = document.getElementById('studentCard').files[0];
+            let studentCardData = null;
+            let identityMethod = 'none';
+
+            // التحقق من حجم الصورة قبل التحويل (حد أقصى 500 كيلوبايت)
+            if (cardFile) {
+                if (cardFile.size > 500000) {
+                    showToast('حجم الصورة كبير جداً (يجب أن يكون أقل من 500KB). يرجى ضغطها أو استخدام الرقم الجامعي.');
+                    btn.disabled = false;
+                    btn.innerHTML = 'إرسال المشاركة <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>';
+                    return;
+                }
+                // تحويل الصورة إلى نص Base64 وتخزينها في المتغير
+                studentCardData = await convertToBase64(cardFile);
+                identityMethod = 'card_image_base64';
+            } else if (studentIdVal) {
+                identityMethod = 'student_id';
+            }
+            
+            // إرسال البيانات مع تخزين الصورة كنص داخل Firestore
+            const data = {
+                fullName: document.getElementById('fullName').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                university: "جامعة يحيى فارس",
+                categoryType: document.getElementById('categoryType').value,
+                identityMethod: identityMethod,
+                studentId: studentIdVal || null,
+                studentCardData: studentCardData, // حفظ الصورة كنص بدلاً من رابط
+                title: document.getElementById('storyTitle').value,
+                content: document.getElementById('storyContent').value,
+                wordCount: document.getElementById('storyContent').value.replace(/[\u200B-\u200D\uFEFF]/g, '').trim().split(/\s+/).length,
+                submittedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                status: 'pending_review',
+                approved: false
+            };
+            
+            await db.collection('writing_contest_submissions').add(data);
+            
+            document.querySelector('form').style.display = 'none';
+            document.getElementById('progressContainer').style.display = 'none';
+            document.getElementById('successScreen').classList.add('active');
+            showToast('تم استلام مشاركتك بنجاح!');
+            
+        } catch (err) {
+            console.error(err);
+            showToast('حدث خطأ تقني، يرجى المحاولة لاحقاً');
+            btn.disabled = false;
+            btn.innerHTML = 'إرسال المشاركة <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>';
+        }
+    });
+</script>
 </body>
 </html>
