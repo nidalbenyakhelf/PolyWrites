@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0, user-scalable=yes" />
     <title>استمارة المشاركة - PolyWrites</title>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet" />
     
     <!-- Firebase Compat SDKs -->
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
@@ -55,8 +55,17 @@
         
         input[type="file"] { padding: 0.8rem; cursor: pointer; }
         input[type="file"]::file-selector-button { margin-left: 10px; padding: 0.4rem 0.8rem; border-radius: 8px; border: none; background: var(--duo-blue); color: white; font-family: 'Cairo'; font-weight: 700; cursor: pointer; }
-        textarea { min-height: 150px; resize: vertical; line-height: 1.6; padding-left: 1rem; }
         
+        /* تنسيق خاص للشعر */
+        textarea.poetry-mode {
+            font-family: 'Amiri', serif; /* خط مناسب للشعر */
+            direction: rtl;
+            text-align: right;
+            line-height: 2.2; /* تباعد أسطر أكبر */
+            font-size: 1.1rem;
+            white-space: pre-wrap; /* الحفاظ على المسافات والأسطر */
+        }
+
         .word-counter { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 0.85rem; font-weight: 700; }
         .counter-valid { color: var(--duo-green); } .counter-invalid { color: var(--duo-red); }
         .error-msg { color: var(--duo-red); font-size: 0.8rem; margin-top: 6px; display: none; font-weight: 700; }
@@ -94,7 +103,7 @@
 <body>
     <header class="minimal-header">
         <div class="logo">PolyWrites</div>
-        <a href="index.html" class="back-link"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> عودة</a>
+        <a href="../mainP/index.html" class="back-link"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> عودة</a>
     </header>
     <div class="progress-container" id="progressContainer">
         <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width: 33%"></div></div>
@@ -117,7 +126,7 @@
                 </div>
                 
                 <div class="form-group">
-                    <label>البريد الإلكتروني <span style="color:var(--duo-red)">*</span></label>
+                    <label>البريد الإلكتروني الجامعي <span style="color:var(--duo-red)">*</span></label>
                     <div class="input-wrapper">
                         <input type="email" id="email" required placeholder="name@univ-yahia.dz" />
                         <svg class="status-icon check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
@@ -357,23 +366,31 @@
             if (prev && currentStep > 0) { currentStep--; showStep(currentStep); }
         });
 
-        // تحديث عداد الكلمات/الأبيات ديناميكياً
+        // تحديث عداد الكلمات/الأبيات ديناميكياً وتغيير شكل الحقل
         function updateWordCount() {
             const rawText = document.getElementById('storyContent').value;
             const category = document.getElementById('categoryType').value;
             const counterEl = document.getElementById('wordCountText');
             const limitEl = document.getElementById('limitText');
+            const textarea = document.getElementById('storyContent');
             
             let count = 0;
             let limitText = "يرجى اختيار النوع أولاً";
             let isValid = false;
 
+            // تغيير شكل الحقل بناءً على النوع
             if (category === 'poetry') {
+                textarea.classList.add('poetry-mode');
+                textarea.placeholder = "اكتب أبياتك هنا...\n(كل سطرين يُحسبان كبيت واحد)";
+                
                 const lines = rawText.split('\n').filter(l => l.trim().length > 0);
                 count = Math.floor(lines.length / 2); 
                 limitText = "المطلوب: 15 - 20 بيتاً";
                 isValid = count >= 15 && count <= 20;
             } else {
+                textarea.classList.remove('poetry-mode');
+                textarea.placeholder = "اكتب نصك هنا...";
+                
                 const cleanText = rawText.replace(/[\u200B-\u200D\uFEFF]/g, '').trim();
                 count = cleanText ? cleanText.split(/\s+/).length : 0;
                 
