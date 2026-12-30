@@ -16,6 +16,7 @@
             --bg-white: #ffffff; --text-black: #3c3c3c; --text-gray: #777777; --border-light: #e5e5e5;
             --duo-green: #58cc02; --duo-green-shadow: #46a302; --duo-blue: #1cb0f6; --duo-blue-shadow: #1899d6;
             --duo-red: #ff4b4b; --duo-red-shadow: #ea2b2b; --radius-lg: 16px;
+            --poetry-bg: #f9fcfb; --poetry-line: #d5dddc;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
         body { font-family: 'Cairo', sans-serif; background-color: var(--bg-white); color: var(--text-black); min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; }
@@ -56,15 +57,44 @@
         input[type="file"] { padding: 0.8rem; cursor: pointer; }
         input[type="file"]::file-selector-button { margin-left: 10px; padding: 0.4rem 0.8rem; border-radius: 8px; border: none; background: var(--duo-blue); color: white; font-family: 'Cairo'; font-weight: 700; cursor: pointer; }
         
-        /* تنسيق خاص للشعر */
+        /* === أنماط محرر الشعر العمودي === */
         textarea.poetry-mode {
-            font-family: 'Amiri', serif; /* خط مناسب للشعر */
+            font-family: 'Amiri', serif;
             direction: rtl;
-            text-align: right;
-            line-height: 2.2; /* تباعد أسطر أكبر */
-            font-size: 1.1rem;
-            white-space: pre-wrap; /* الحفاظ على المسافات والأسطر */
+            text-align: center;
+            line-height: 2.4;
+            font-size: 1.2rem;
+            white-space: pre-wrap;
+            background-color: var(--poetry-bg);
+            border-color: var(--poetry-line);
         }
+
+        /* جدول معاينة الأبيات */
+        #poetry-preview {
+            margin-top: 1rem;
+            background: var(--poetry-bg);
+            border: 1px solid var(--poetry-line);
+            border-radius: var(--radius-lg);
+            padding: 1rem;
+            display: none; /* مخفي افتراضياً */
+        }
+        #poetry-preview.active { display: block; animation: fadeIn 0.3s ease; }
+        
+        .bayt-row {
+            display: grid;
+            grid-template-columns: 2em 1fr 1fr 2em;
+            gap: 8px;
+            border-bottom: 1px dashed var(--poetry-line);
+            padding: 8px 0;
+            text-align: center;
+            font-family: 'Amiri', serif;
+            font-size: 1.1rem;
+        }
+        .bayt-row:last-child { border-bottom: none; }
+        .bayt-num { color: var(--text-gray); font-size: 0.8rem; font-family: 'Cairo', sans-serif; align-self: center; }
+        .bayt-sadr, .bayt-ajz { word-break: break-word; }
+        .bayt-rawi { color: var(--text-gray); font-size: 0.8rem; font-family: 'Cairo', sans-serif; align-self: center; }
+        .bayt-rawi.mismatch { color: var(--duo-red); font-weight: bold; title: "اختلاف في القافية"; }
 
         .word-counter { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 0.85rem; font-weight: 700; }
         .counter-valid { color: var(--duo-green); } .counter-invalid { color: var(--duo-red); }
@@ -103,7 +133,7 @@
 <body>
     <header class="minimal-header">
         <div class="logo">PolyWrites</div>
-        <a href="index.html" class="back-link"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> عودة</a>
+        <a href="../mainP/index.html" class="back-link"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> عودة</a>
     </header>
     <div class="progress-container" id="progressContainer">
         <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width: 33%"></div></div>
@@ -126,7 +156,7 @@
                 </div>
                 
                 <div class="form-group">
-                    <label>البريد الإلكتروني الجامعي <span style="color:var(--duo-red)">*</span></label>
+                    <label>البريد الإلكتروني <span style="color:var(--duo-red)">*</span></label>
                     <div class="input-wrapper">
                         <input type="email" id="email" required placeholder="name@univ-yahia.dz" />
                         <svg class="status-icon check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
@@ -196,6 +226,10 @@
                 <div class="form-group">
                     <label>نص المشاركة <span style="color:var(--duo-red)">*</span></label>
                     <textarea id="storyContent" required placeholder="اكتب نصك هنا..." oninput="updateWordCount()"></textarea>
+                    
+                    <!-- حاوية معاينة الشعر العمودي -->
+                    <div id="poetry-preview"></div>
+                    
                     <div class="word-counter">
                         <span id="wordCountText" class="text-gray">0</span>
                         <span class="text-gray" style="font-size: 0.75rem;" id="limitText">يرجى اختيار النوع أولاً</span>
@@ -269,6 +303,57 @@
             }
         }
 
+        // === منطق تحليل الشعر العمودي ===
+        const MIN_VERSES = 15, MAX_VERSES = 20;
+        const LETTER_REGEX = /[\u0621-\u063A\u0641-\u064A\u0671-\u06D3]/;
+        const SPLIT_REGEX = /\t+| {4,}|(?:^|\s)(?:[*=_~\-–—ـ.…•]{2,}|[*|•…])(?=\s|$)/;
+
+        function parsePoem(raw) {
+            const shatrs = raw.split(/\r\n?|\n|\u2028/)
+                .flatMap(line => line.split(SPLIT_REGEX))
+                .map(s => s.trim())
+                .filter(s => LETTER_REGEX.test(s));
+            
+            const bayts = [];
+            for (let i = 0; i < shatrs.length; i += 2) {
+                bayts.push([shatrs[i], shatrs[i + 1] || '']);
+            }
+            return { bayts, count: Math.floor(shatrs.length / 2), odd: shatrs.length % 2 === 1 };
+        }
+
+        function getLastLetter(s) {
+            return [...s].reverse().find(c => LETTER_REGEX.test(c)) || '';
+        }
+
+        function renderPoetryPreview(poemData) {
+            const previewEl = document.getElementById('poetry-preview');
+            previewEl.innerHTML = '';
+            
+            if (document.getElementById('categoryType').value !== 'poetry') {
+                previewEl.classList.remove('active');
+                return;
+            }
+
+            previewEl.classList.add('active');
+            const firstRawi = poemData.bayts[0] ? getLastLetter(poemData.bayts[0][1]) : '';
+
+            poemData.bayts.forEach(([sadr, ajz], i) => {
+                const row = document.createElement('div');
+                row.className = 'bayt-row';
+                
+                const endLetter = getLastLetter(ajz);
+                const isMismatch = endLetter && firstRawi && endLetter !== firstRawi;
+
+                row.innerHTML = `
+                    <span class="bayt-num">${i + 1}</span>
+                    <span class="bayt-sadr">${sadr}</span>
+                    <span class="bayt-ajz">${ajz || '...'}</span>
+                    <span class="bayt-rawi ${isMismatch ? 'mismatch' : ''}" title="${isMismatch ? 'اختلاف في القافية' : ''}">${endLetter}</span>
+                `;
+                previewEl.appendChild(row);
+            });
+        }
+
         function validateStep(idx) {
             const el = steps[idx];
             let valid = true;
@@ -330,12 +415,14 @@
                 let validCount = false;
 
                 if (category === 'poetry') {
-                    // حساب الأبيات (تقريبي: كل سطرين يعتبر بيتاً)
-                    const lines = rawText.split('\n').filter(l => l.trim().length > 0);
-                    const verses = Math.floor(lines.length / 2);
-                    validCount = verses >= 15 && verses <= 20;
+                    const poem = parsePoem(rawText);
+                    renderPoetryPreview(poem);
+                    validCount = !poem.odd && poem.count >= MIN_VERSES && poem.count <= MAX_VERSES;
+                    
+                    if (poem.odd) {
+                        document.getElementById('err_words').textContent = 'يوجد شطر بلا مقابل، أكمل البيت أو احذف الشطر الزائد.';
+                    }
                 } else {
-                    // حساب الكلمات للقصة والمقال
                     const cleanText = rawText.replace(/[\u200B-\u200D\uFEFF]/g, '').trim();
                     const words = cleanText ? cleanText.split(/\s+/).length : 0;
                     if (category === 'short_story') validCount = words >= 500 && words <= 800;
@@ -383,13 +470,16 @@
                 textarea.classList.add('poetry-mode');
                 textarea.placeholder = "اكتب أبياتك هنا...\n(كل سطرين يُحسبان كبيت واحد)";
                 
-                const lines = rawText.split('\n').filter(l => l.trim().length > 0);
-                count = Math.floor(lines.length / 2); 
-                limitText = "المطلوب: 15 - 20 بيتاً";
-                isValid = count >= 15 && count <= 20;
+                const poem = parsePoem(rawText);
+                renderPoetryPreview(poem);
+                
+                count = poem.count; 
+                limitText = `المطلوب: ${MIN_VERSES} - ${MAX_VERSES} بيتاً`;
+                isValid = !poem.odd && count >= MIN_VERSES && count <= MAX_VERSES;
             } else {
                 textarea.classList.remove('poetry-mode');
                 textarea.placeholder = "اكتب نصك هنا...";
+                document.getElementById('poetry-preview').classList.remove('active');
                 
                 const cleanText = rawText.replace(/[\u200B-\u200D\uFEFF]/g, '').trim();
                 count = cleanText ? cleanText.split(/\s+/).length : 0;
